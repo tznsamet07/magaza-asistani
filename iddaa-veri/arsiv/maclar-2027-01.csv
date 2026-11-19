@@ -1,0 +1,45 @@
+﻿id;tarih;lig;ev;deplasman;ilk yarı;maç sonu;iddaa 1;iddaa X;iddaa 2;iddaa 2.5 alt;iddaa 2.5 üst;ihtimal 1 %;ihtimal X %;ihtimal 2 %;tahmin;tahmin tuttu;2.5 tahmini;2.5 tuttu;kaynaklar
+3420615;2027-01-01 07:00;Avustralya A-Ligi;Auckland;Adelaide Utd;0-1;1-2;1,99;3,41;2,46;2,23;1,33;41,9;25,0;33,1;1;hayır;Üst;evet;borsa
+3420617;2027-01-01 09:00;Avustralya A-Ligi Kadınlar;Newcastle Jets (K);Wellington P. (K);1-1;1-2;5,03;3,97;1,25;1,98;1,35;14,4;18,9;66,8;2;evet;Üst;evet;dk
+3420616;2027-01-01 11:00;Avustralya A-Ligi;W. S. Wanderers;Macarthur;2-1;3-1;1,43;3,94;4;2,32;1,29;57,7;21,6;20,7;1;evet;Üst;evet;borsa,dk
+3420664;2027-01-01 15:30;İngİltere Championship;Millwall;Wolverhampton;2-0;2-0;2,91;3,02;1,9;1,63;1,71;27,2;27,7;45,1;2;hayır;Üst;hayır;borsa,dk
+3420643;2027-01-01 15:50;Suudi Arabistan Pro Lig;Abha Club;AL Fateh SC;2-0;2-0;1,65;3,1;3,1;1,72;1,51;49,3;25,9;24,9;1;evet;Üst;hayır;borsa,dk
+3420644;2027-01-01 17:00;Suudi Arabistan Pro Lig;Neom SC;Ahli Saudi;1-1;2-2;3,3;3,14;1,59;1,83;1,42;22,6;24,0;53,3;2;hayır;Üst;evet;iddaa
+3420681;2027-01-01 18:00;İngİltere 2. Lİg;Colchester;Rotherham;0-0;0-0;2,2;2,8;2,29;1,53;1,69;40,0;28,4;31,6;1;hayır;Alt;evet;borsa,piyasa
+3420686;2027-01-01 18:00;İngİltere 2. Lİg;Swindon Town;Crawley Town;0-0;0-0;1,73;3,01;2,96;1,65;1,55;47,9;25,8;26,3;1;hayır;Üst;hayır;piyasa,dk
+3420687;2027-01-01 18:00;İngİltere 2. Lİg;Rochdale;Chesterfield;0-2;0-2;4,08;3,56;1,39;1,95;1,36;18,3;21,8;59,9;2;evet;Üst;hayır;borsa,piyasa,dk
+3420657;2027-01-01 18:00;İngİltere Championship;Bristol City;West Ham;0-1;1-2;4,86;3,6;1,4;1,69;1,64;16,9;22,9;60,2;2;evet;Üst;evet;borsa,piyasa,dk
+3420659;2027-01-01 18:00;İngİltere Championship;Middlesbrough;Preston;4-0;7-1;1,17;4,91;7,11;2,3;1,3;73,7;16,0;10,4;1;evet;Üst;evet;borsa,piyasa,dk
+3420660;2027-01-01 18:00;İngİltere Championship;Watford;QPR;0-1;0-1;2,85;3,11;1,9;1,77;1,58;31,0;26,7;42,3;2;evet;Üst;hayır;borsa,piyasa,dk
+3420661;2027-01-01 18:00;İngİltere Championship;Norwich City;Lincoln City;1-0;3-0;1,39;3,7;4,78;1,79;1,55;60,5;22,3;17,2;1;evet;Üst;evet;borsa,piyasa,dk
+3420665;2027-01-01 18:00;İngİltere Championship;W. Bromwich;Stoke City;0-0;1-0;1,87;2,95;3,05;1,48;1,9;42,8;28,5;28,8;1;evet;Alt;evet;piyasa,dk
+3420667;2027-01-01 18:00;İngİltere Championship;Swansea City;Charlton;3-1;3-1;1,46;3,49;4,37;1,8;1,55;59,5;22,6;17,9;1;evet;Üst;evet;borsa,piyasa,dk
+3420669;2027-01-01 18:00;İngİltere 1. Lİg;Wimbledon;Peterborough;0-1;0-3;2,68;3,07;1,82;1,81;1,44;29,9;25,9;44,3;2;evet;Üst;evet;borsa,piyasa,dk
+3420670;2027-01-01 18:00;İngİltere 1. Lİg;Barnsley;Notts County;1-1;1-2;2,71;2,98;1,84;1,71;1,51;30,9;26,9;42,2;2;evet;Üst;evet;borsa,piyasa,dk
+3420671;2027-01-01 18:00;İngİltere 1. Lİg;S. Wednesday;Huddersfield;0-0;1-1;2,35;3,03;2,03;1,8;1,45;34,4;25,9;39,6;2;hayır;Üst;hayır;dk
+3420672;2027-01-01 18:00;İngİltere 1. Lİg;Reading;MK Dons;0-0;0-1;1,81;2,93;2,83;1,72;1,5;46,2;27,3;26,5;1;hayır;Üst;hayır;borsa,dk
+3420673;2027-01-01 18:00;İngİltere 1. Lİg;Leyton Orient;Oxford;0-0;1-0;2,39;3;2,02;1,81;1,44;34,0;27,5;38,4;2;hayır;Üst;hayır;borsa,piyasa,dk
+3420678;2027-01-01 18:00;İngİltere 2. Lİg;Crewe Alexandra;Oldham;0-2;1-2;2,11;2,84;2,37;1,61;1,59;37,9;28,4;33,7;1;hayır;Üst;evet;borsa,piyasa,dk
+3420679;2027-01-01 18:00;İngİltere 2. Lİg;Port Vale;Fleetwood;0-1;0-1;1,77;2,84;3,04;1,47;1,76;46,0;28,1;25,9;1;hayır;Alt;evet;borsa,piyasa,dk
+3420680;2027-01-01 18:00;İngİltere 2. Lİg;Walsall;Cheltenham;0-2;3-2;1,46;3,54;3,58;2,14;1,28;59,0;20,8;20,2;1;evet;Üst;evet;borsa,piyasa,dk
+3420683;2027-01-01 18:00;İngİltere 2. Lİg;York City;Salford City;1-0;1-2;2,09;3,14;2,21;2,03;1,32;40,8;25,2;34,0;1;hayır;Üst;evet;borsa,piyasa,dk
+3420685;2027-01-01 18:00;İngİltere 2. Lİg;Grimsby Town;Tranmere;1-2;3-2;1,47;3,4;3,61;2,05;1,32;55,9;23,1;21,0;1;evet;Üst;evet;borsa,piyasa,dk
+3420656;2027-01-01 18:00;İngİltere Championship;Derby County;Blackburn R.;0-1;1-1;2,05;2,89;2,73;1,54;1,81;41,0;28,3;30,7;1;hayır;Alt;evet;borsa,piyasa,dk
+3420658;2027-01-01 18:00;İngİltere Championship;Southampton;Cardiff City;1-0;2-1;1,62;3,74;3,16;3,09;1,14;51,4;22,4;26,2;1;evet;Üst;evet;borsa,piyasa,dk
+3420666;2027-01-01 18:00;İngİltere Championship;Wrexham;Bolton;0-1;1-2;1,92;2,92;2,95;1,52;1,84;45,8;28,3;25,9;1;hayır;Alt;hayır;borsa,piyasa,dk
+3420675;2027-01-01 18:00;İngİltere 1. Lİg;Wycombe;Leicester City;0-1;0-2;2,38;3,07;2;2,01;1,34;33,6;25,6;40,8;2;evet;Üst;hayır;borsa,piyasa,dk
+3420676;2027-01-01 18:00;İngİltere 1. Lİg;Wigan Ath;Bradford;1-0;1-1;2,65;2,91;1,9;1,53;1,68;29,3;28,3;42,4;2;hayır;Alt;evet;borsa,piyasa,dk
+3420682;2027-01-01 18:00;İngİltere 2. Lİg;Newport;Barnet;1-0;2-0;2,31;2,86;2,15;1,63;1,58;33,8;27,9;38,4;2;hayır;Üst;hayır;borsa,piyasa,dk
+3420684;2027-01-01 18:00;İngİltere 2. Lİg;Accrington;Shrewsbury;0-0;1-0;1,86;2,86;2,76;1,53;1,69;45,2;27,7;27,2;1;evet;Alt;evet;borsa,piyasa,dk
+3420668;2027-01-01 18:00;İngİltere 1. Lİg;Bromley;Stevenage;0-2;1-2;2,45;2,68;2,15;1,37;1,92;31,5;29,4;39,1;2;evet;Alt;hayır;borsa,piyasa,dk
+3420674;2027-01-01 18:00;İngİltere 1. Lİg;Blackpool;Doncaster;2-1;2-2;2,44;2,94;2,01;1,72;1,49;31,5;27,2;41,3;2;hayır;Üst;evet;borsa,piyasa,dk
+3420662;2027-01-01 18:00;İngİltere Championship;Birmingham;Portsmouth;0-1;2-1;1,42;3,58;4,52;1,77;1,58;57,3;24,1;18,6;1;evet;Üst;evet;borsa,piyasa,dk
+3420645;2027-01-01 19:30;Suudi Arabistan Pro Lig;AL Nassr;Al Hilal;0-1;0-1;3,18;3,47;1,55;2,35;1,22;22,6;21,4;56,0;2;evet;Üst;hayır;borsa,dk
+3420663;2027-01-01 20:30;İngİltere Championship;Burnley;Sheffield Utd;0-2;4-2;2,64;3,02;2,04;1,75;1,59;30,3;28,0;41,8;2;hayır;Üst;evet;borsa,piyasa,dk
+3420677;2027-01-01 23:00;İngİltere Premier Lİg;Leeds Utd;Everton;3-0;3-1;1,59;3,01;4,14;1,42;2,02;53,1;27,2;19,7;1;evet;Alt;hayır;borsa,piyasa,dk,pinnacle,konsensus
+3423026;2027-01-02 07:00;Avustralya A-Ligi;Wellington P.;Newcastle Utd Jets;1-1;2-3;1,6;3,8;3,19;2,74;1,2;49,7;21,4;28,9;1;hayır;Üst;evet;borsa
+3423028;2027-01-02 09:00;Avustralya A-Ligi Kadınlar;Canberra Utd (K);Melbourne V. (K);2-0;2-0;2,25;2,74;2,28;1,43;1,83;35,4;29,3;35,3;1;evet;Alt;evet;borsa,dk
+3423029;2027-01-02 10:00;Avustralya A-Ligi Kadınlar;Western S. W. (K);Adelaide Utd (K);0-1;0-2;2,58;2,91;1,94;1,61;1,59;31,4;27,0;41,7;2;evet;Alt;evet;dk
+3423027;2027-01-02 08:50;Avustralya A-Ligi Kadınlar;Sydney (K);Brisbane R. (K);0-1;1-1;1,78;3,2;2,68;2,01;1,34;55,4;24,7;20,0;1;hayır;Üst;hayır;borsa,dk
+3423025;2027-01-02 11:40;Avustralya A-Ligi;Sydney;Brisbane Roar;0-1;1-1;1,35;3,79;5,01;1,94;1,46;62,1;22,1;15,8;1;hayır;Üst;hayır;borsa,dk
+3423120;2027-01-02 14:30;İtalya Serie A;Cagliari;Genoa;1-1;2-1;2,45;2,56;2,48;1,33;2,23;34,4;32,4;33,2;1;evet;Alt;hayır;borsa,piyasa,dk,pinnacle,konsensus
