@@ -733,17 +733,54 @@
       }
     }
   }
+  // Haftanın bugünden önceki günleri (çalışılmış günler)
+  function pastIdx() {
+    if (!state.weekStart) return [];
+    const t = ymd(new Date());
+    return [0, 1, 2, 3, 4, 5, 6].filter(d => dateOf(d) < t);
+  }
   function generateCore(emps) {
     izinPlan = {};
     emps.forEach(e => (izinPlan[e.id] = weekSegs(e)));
+    // geçmiş günler olduğu gibi kalır: yeniden kurulan plan bugünden sonrasını değiştirir
+    const past = pastIdx(),
+      keep = JSON.parse(JSON.stringify(state.schedule || {})),
+      fc0 = fixedCells,
+      kept = [];
+    if (past.length) {
+      const fc = fc0 ? JSON.parse(JSON.stringify(fc0)) : {};
+      for (const e of emps)
+        for (const d of past) {
+          const c = keep[e.id] && keep[e.id][d];
+          if (!c || !c.k || c.k === 'Z' || (fc[e.id] && fc[e.id][d] != null)) continue;
+          // elle izin taşınan geçmiş gün: kullanıcının seçimi geçerli
+          if (fixedOffs && fixedOffs[e.id] && fixedOffs[e.id].includes(d) !== (c.k === 'O')) continue;
+          (fc[e.id] = fc[e.id] || {})[d] = c.k;
+          kept.push([e.id, d, c]);
+        }
+      fixedCells = fc;
+    }
     let best = null;
-    for (let t = 0; t < 250; t++) {
-      const r = attempt(emps);
-      if (!best || r.score < best.score) best = r;
+    try {
+      for (let t = 0; t < 250; t++) {
+        const r = attempt(emps);
+        if (!best || r.score < best.score) best = r;
+      }
+    } finally {
+      fixedCells = fc0;
     }
     state.schedule = best.S;
     if (state.weekStart) state.schedules[state.weekStart] = state.schedule;
+    // geçmiş günlerin saatleri de aynen geri yazılır; kalan günler haftalık hedefe göre ayarlanır
+    for (const [id, d, c] of kept) best.S[id][d] = c.lock || !WORK.includes(c.k) ? c : { ...c, lock: true, _gk: 1 };
     fitTimes(best.S, emps);
+    for (const [id, d] of kept) {
+      const c = best.S[id][d];
+      if (c && c._gk) {
+        delete c.lock;
+        delete c._gk;
+      }
+    }
   }
   function monthWeeks() {
     const st = new Date(state.weekStart + 'T12:00:00');
@@ -769,8 +806,25 @@
       toast('Önce üstten hafta başlangıcını seç.');
       return;
     }
-    const { weeks, label } = monthWeeks(),
-      orig = state.weekStart;
+    const mw = monthWeeks(),
+      label = mw.label,
+      orig = state.weekStart,
+      bugun = ymd(new Date()),
+      sonGun = w => {
+        const d = new Date(w + 'T12:00:00');
+        d.setDate(d.getDate() + 6);
+        return ymd(d);
+      };
+    // bitmiş ve planı yazılmış haftalar yeniden yapılmaz (o günler çalışıldı)
+    const yazili = w => {
+      const sc = state.schedules[w];
+      return !!sc && Object.values(sc).some(r => r && r.some(c => c && !['R', 'Y', 'H'].includes(c.k)));
+    };
+    const weeks = mw.weeks.filter(w => sonGun(w) >= bugun || !yazili(w));
+    if (!weeks.length) {
+      toast(`${label} geçti, yeniden yapılacak hafta yok.`);
+      return;
+    }
     const planned = weeks.filter(w => {
       const sc = state.schedules[w];
       return sc && Object.values(sc).some(r => r && r.some(c => c && !['R', 'Y'].includes(c.k)));
@@ -778,7 +832,7 @@
     if (
       planned.length &&
       !(await askConfirm(
-        `${label} için ${weeks.length} hafta oluşturulacak. Daha önce planlanmış ${planned.length} hafta yeniden yapılacak (rapor ve yıllık izinler korunur). Devam edilsin mi?`
+        `${label} için ${weeks.length} hafta oluşturulacak. Daha önce planlanmış ${planned.length} hafta yeniden yapılacak (geçmiş günler, rapor ve yıllık izinler korunur). Devam edilsin mi?`
       ))
     )
       return;
@@ -808,12 +862,27 @@
     };
     step();
   }
-  function generate() {
+  async function generate() {
     const emps = sorted();
     if (!emps.length) {
       toast('Önce en az bir çalışan ekle.');
       return;
     }
+    const planli = Object.values(state.schedule || {}).some(
+      r => Array.isArray(r) && r.some(c => c && !['R', 'Y', 'H'].includes(c.k))
+    );
+    if (planli && pastIdx().length === 7) {
+      toast('Bu hafta bitti, planı değiştirilmez. Gelecek haftaya geç.');
+      return;
+    }
+    if (
+      planli &&
+      !(await askConfirm(
+        `Bu haftanın planı baştan yapılacak, elle yaptığın değişiklikler gider${pastIdx().length ? ' (geçmiş günler aynen kalır)' : ''}. Rapor ve yıllık izinler korunur. Devam edilsin mi?`,
+        'Yeniden oluştur'
+      ))
+    )
+      return;
     generateCore(emps);
     save();
     renderSheet();

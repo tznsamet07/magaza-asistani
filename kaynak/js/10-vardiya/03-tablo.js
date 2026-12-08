@@ -14,6 +14,16 @@
     return Math.floor((d.getDate() - 1 + ((first.getDay() + 6) % 7)) / 7) + 1;
   }
   let mDay = null;
+  // haftalık fark sorun değil mi: ay sonu parçası tuttuysa fark sonraki ayın haftalarında dengelenir
+  function softOk(e) {
+    return (
+      state.weekMode !== 'fixed' &&
+      !!state.weekStart &&
+      weekSegs(e)
+        .filter(x => x.last)
+        .every(x => Math.abs(x.idx.reduce((a, i) => a + netOf(cellOf(e.id, i)), 0) - x.target) <= 0.01)
+    );
+  }
   function mobileView(emps, cellHtml, totals, hasPlan, target, issues) {
     if (mDay === null) {
       mDay = 0;
@@ -42,7 +52,7 @@
         .map(e => {
           const target = weekTargetFor(e),
             v = totals[e.id] || 0,
-            bad = hasPlan && Math.abs(v - target) > 0.01;
+            bad = hasPlan && Math.abs(v - target) > 0.01 && !softOk(e);
           return `<div><span>${esc(e.name)}</span><span class="${bad ? 'bad' : ''}">${fmt(v)} / ${fmt(target)} saat</span></div>`;
         })
         .join('') +

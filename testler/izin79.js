@@ -1,13 +1,13 @@
 // Vardiya: izin günü değişince hafta yeniden dengelenir (2 izin / 2 tam gün kalmaz), ayardan izin günü değişince plan güncellenir, Haftayı düzelt
 const {chromium}=require(process.env.PW||'playwright');const sh=(process.env.CIKTI||require('os').tmpdir()+'/')+'';const F='file://'+(process.argv[2]||require('path').join(__dirname,'..','index.html'));
 (async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.clock.install({time:new Date('2026-12-08T09:00:00')});await p.goto(F);await p.waitForTimeout(400);
+await p.clock.install({time:new Date('2026-12-06T09:00:00')});await p.goto(F);await p.waitForTimeout(400);
 await p.fill('#grSicil','104512');await p.click('#grGo');await p.fill('#grTel','05321234567');await p.click('#grGo');await p.click('#smsDemo');await p.waitForTimeout(700);await p.evaluate(()=>{const d=document.querySelector('dialog[open]');if(d)d.close();});
 await p.evaluate(()=>window.__setTab('v'));await p.waitForTimeout(300);
 // 5 kişi: M.S., M.S.Y., G.T., 2 personel
 await p.evaluate(()=>{const s=window.__vardiya.state();const t=s.employees[0];const nm=['Erol','Kardelen','Samet','İklim','Ali'];
  s.employees=['MS','MSY','GT','PER','PER'].map((r,i)=>{const e=JSON.parse(JSON.stringify(s.employees[i]||t));e.id='e'+i;e.name=nm[i];e.role=r;e.izin='auto';delete e.sicil;return e});s.manualEdit=false;s.schedule={};s.schedules[s.weekStart]=s.schedule;window.__vardiya.save();});
-await p.reload();await p.waitForTimeout(500);await p.evaluate(()=>{const d=document.querySelector('dialog[open]');if(d)d.close();});await p.evaluate(()=>window.__setTab('v'));await p.waitForTimeout(300);
+await p.reload();await p.waitForTimeout(500);await p.evaluate(()=>{const d=document.querySelector('dialog[open]');if(d)d.close();});await p.evaluate(()=>window.__setTab('v'));await p.waitForTimeout(300);await p.evaluate(()=>window.__vardiya.setWeek('2026-12-07'));await p.waitForTimeout(100);
 await p.click('#genBtn');await p.waitForTimeout(300);
 const snap=()=>p.evaluate(()=>{const s=window.__vardiya.state();return s.employees.map(e=>({n:e.name,row:(s.schedule[e.id]||[]).map(c=>c?c.k:'-')}))});
 const check=x=>{const w=[];x.forEach(r=>{const o=r.row.filter(k=>k==='O').length,t=r.row.filter(k=>k==='T').length;if(o!==1)w.push(r.n+' '+o+' gün izin');if(t>1)w.push(r.n+' '+t+' tam gün')});return w};
@@ -28,4 +28,8 @@ await p.screenshot({path:sh+'izin79-uyari.png'});
 await p.click('[data-act="fixWeek"]');await p.waitForTimeout(200);const s2=await snap();console.log('düzeltince',check(s2).join(', ')||'kurallar tamam','uyarı',await p.locator('.notes .bad').count());
 await p.click('[data-act="manOff"]');console.log('manuel',await p.evaluate(()=>window.__vardiya.state().manualEdit));
 await p.screenshot({path:sh+'izin79-duzelt.png'});
-const ok=!bad.length&&s1[3].row[nd]==='O'&&!check(s2).length;console.log('errs',errs);await b.close();process.exit(ok?0:1);})();
+// geçmiş günler: Çarşamba günü planı yeniden oluşturunca Pazartesi ve Salı aynen kalır
+const once=await p.evaluate(()=>JSON.stringify(Object.values(window.__vardiya.state().schedule).map(r=>r.slice(0,2))));
+await p.clock.setFixedTime(new Date('2026-12-09T09:00:00'));await p.click('#genBtn');await p.waitForTimeout(100);console.log('onay',await p.locator('#qMsg').textContent());await p.click('#qYes');await p.waitForTimeout(300);
+const sonra=await p.evaluate(()=>JSON.stringify(Object.values(window.__vardiya.state().schedule).map(r=>r.slice(0,2))));console.log('geçmiş günler',once===sonra?'korundu':'DEĞİŞTİ');
+const ok=once===sonra&&!bad.length&&s1[3].row[nd]==='O'&&!check(s2).length;console.log('errs',errs);await b.close();process.exit(ok?0:1);})();
