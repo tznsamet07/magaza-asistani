@@ -962,6 +962,23 @@ table.grid {
   color: var(--danger);
   font-weight: 600;
 }
+.vd-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.vd-bar .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.vd-bar.bad {
+  border-left: 4px solid var(--danger);
+}
+body[data-role='staff'] .vd-yon,
+body.giris-gt .vd-yon {
+  display: none;
+}
 .intro {
   background: var(--bg);
   border-radius: 10px;
@@ -6768,6 +6785,9 @@ body.giris-lock > .sms-demo:not([hidden]) {
   color: var(--ink);
   border: 1px solid #e0a21b;
 }
+.vd-next[hidden] {
+  display: none;
+}
 .vd-next p {
   margin: 0;
   flex: 1 1 240px;
@@ -8135,7 +8155,7 @@ try {
       <div id="araciHistList" style="font-size:14px"></div>
     </details>
     <details class="box sect vd-set"><summary><h2>Semt pazarı günü</h2></summary>
-      <p class="hint">Bu gün akşamcı erken gelir, sabahcı geç çıkar. Bu saatler sabit kalır, haftalık 45 saat diğer günlerle tamamlanır.</p>
+      <p class="hint">Bu gün akşamcı erken gelir, sabahcı geç çıkar. Bu saatler sabit kalır, haftalık hedef saat diğer günlerle tamamlanır.</p>
       <label class="check" style="margin-top:6px"><input type="checkbox" id="pazarOn"><span>Pazar günü düzenini uygula</span></label>
       <div class="field"><span>Gün</span><select id="pazarDay" style="border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:6px 8px"></select></div>
       <div class="field"><span>Sabahçı çıkar</span><select class="tsel" id="pazarMEnd" data-tsel></select></div>
@@ -9091,6 +9111,18 @@ try {
     if (f === 'role' || f === 'izin' || f === 'gender') {
       e[f] = ev.target.value;
       save();
+      // izin günü değişince bu haftanın planı da hemen yeni güne göre yeniden kurulur
+      const row = state.schedule[e.id] || [],
+        d = Number(e.izin),
+        c = row[d];
+      if (
+        f === 'izin' &&
+        e.izin !== 'auto' &&
+        e.name.trim() &&
+        row.some(x => x && WORK.includes(x.k)) &&
+        !(c && ['O', 'R', 'Y', 'H'].includes(c.k))
+      )
+        moveIzin(e.id, d);
       renderSheet();
     }
     if (f === 'araciOk') {
@@ -9373,7 +9405,8 @@ try {
 
     // 2) Tam gün: izinli kişinin eşi çeker
     const tCnt = {};
-    emps.forEach(e => (tCnt[e.id] = 0));
+    // elle yazılmış tam günler de sayılır: aynı kişiye ikinci tam gün yazılmasın
+    emps.forEach(e => (tCnt[e.id] = S[e.id].filter(c => c && c.k === 'T').length));
     for (let d = 0; d < 7; d++) {
       for (const p of absentOn(d)) {
         if (isPart(p)) continue;
@@ -9404,7 +9437,8 @@ try {
         let q = null,
           bk = Infinity;
         for (const x of c) {
-          const k = tCnt[x.id] + Math.random() * 0.5;
+          const k =
+            tCnt[x.id] + (isK(nb(S, x.id, d, -1), 'T') || isK(nb(S, x.id, d, 1), 'T') ? 2 : 0) + Math.random() * 0.5;
           if (k < bk) {
             bk = k;
             q = x;
@@ -9416,6 +9450,7 @@ try {
     }
     emps.forEach(e => {
       if (tCnt[e.id] > 1) pen += (tCnt[e.id] - 1) * 15;
+      for (let d = 0; d < 6; d++) if (isK(S[e.id][d], 'T') && isK(S[e.id][d + 1], 'T')) pen += 25;
     });
 
     // 3) Sabah / akşam
@@ -10638,6 +10673,8 @@ try {
         .join('')}</div>
     </div>
     ${hasPlan ? '' : '<div class="intro no-print">Rapor ve yıllık izinler varsa önce tabloda işaretle (kutuya tıkla), sonra <b>Plan oluştur</b>\'a bas. Program bunları koruyarak planı kurar.</div>'}
+    ${hasPlan && state.manualEdit ? '<div class="intro vd-bar no-print vd-yon"><span><b>Manuel yazma açık.</b> Bir kutuyu değiştirince diğer günler ve kişiler düzeltilmez.</span><button type="button" class="btn" data-act="manOff">Kapat</button></div>' : ''}
+    ${hasPlan && issues.length ? `<div class="intro vd-bar bad no-print vd-yon"><span><b>${issues.length} uyarı var.</b> İzin günleri korunur, diğer her şey kurallara göre yeniden dağıtılır.</span><button type="button" class="btn primary" data-act="fixWeek">Haftayı düzelt</button></div>` : ''}
     ${mobileView(emps, cellHtml, totals, hasPlan, null, issues)}
     <div class="scroll desk"><table class="grid">
       <thead><tr><th class="role">Görevi</th><th class="name">Adı Soyadı</th>${HEAD.map((d, i) => `<th>${d}<small>${dayDate(i, 'short')}</small>${holidayOf(i) ? `<span class="tag hol" title="${esc(holidayOf(i))}">Bayram</span>` : ''}${countOf(i) ? `<span class="tag cnt" title="${esc(countOf(i))}">Sayım</span>` : ''}${i === FRI && !holidayOf(i) ? '<span class="tag akt">Aktüel</span>' : ''}${isPazar(i) && !holidayOf(i) ? '<span class="tag pzr">Pazar</span>' : ''}</th>`).join('')}<th>Haf. Top.<br>Çal. Saat</th></tr></thead>
@@ -10650,7 +10687,7 @@ try {
     ${monthBlock(emps)}
     <div class="notes no-print">
       ${issues.length ? issues.map(t => `<p class="bad">${esc(t)}</p>`).join('') : hasPlan ? '<p>Tüm kurallar sağlanıyor, herkes hedef saatte.</p>' : ''}
-      <p>Kutuya tıklayınca vardiya türünü ve saatlerini değiştirebilirsin. Bir saati değiştirdiğinde o gün sabitlenir (kesikli çerçeve) ve kişinin diğer günleri 45 saate göre kendiliğinden yeniden ayarlanır.</p>
+      <p>Kutuya tıklayınca vardiya türünü ve saatlerini değiştirebilirsin. Bir saati değiştirdiğinde o gün sabitlenir (kesikli çerçeve) ve kişinin diğer günleri haftalık hedef saate göre kendiliğinden yeniden ayarlanır.</p>
     </div>`;
   }
 
@@ -10713,6 +10750,12 @@ try {
         if (state.preFullE && k === 'T' && pv === 'M') v++;
         if ((k === 'M' || k === 'T') && !r[d].fx && backFromLeave(S, e.id, d)) v++;
       }
+      // hafif kurallar (0,01'lik): aynı kişiye üst üste tam gün, haftada birden fazla tam gün
+      if (!isPart(e)) {
+        const tN = r.filter(c => c && c.k === 'T').length;
+        if (tN > 1) v += 0.01 * (tN - 1);
+        for (let d = 0; d < 6; d++) if (r[d] && r[d + 1] && r[d].k === 'T' && r[d + 1].k === 'T') v += 0.02;
+      }
     }
     if (state.oneOff)
       for (let d = 0; d < 7; d++) {
@@ -10770,7 +10813,7 @@ try {
     const variants = [all, Object.fromEntries(Object.entries(all).filter(([k]) => !mates.includes(k))), { [id]: mine }];
     let best = null;
     for (const fo of variants) {
-      for (let t = 0; t < 3; t++) {
+      for (let t = 0; t < 4; t++) {
         fixedOffs = fo;
         try {
           generateCore(emps);
@@ -10809,7 +10852,7 @@ try {
       }
     }
     toast(
-      `${emp ? emp.name : ''}: izin ${mv != null ? DAYS[mv] + ' yerine ' : ''}${DAYS[d]}. Kurallar yeniden uygulandı${moved.length ? '. Yeni izin günleri: ' + moved.join(', ') : ''}${best.v ? '. Bazı kurallar tutturulamadı, kırmızı uyarılara bak' : ''}.`
+      `${emp ? emp.name : ''}: izin ${mv != null ? DAYS[mv] + ' yerine ' : ''}${DAYS[d]}. Kurallar yeniden uygulandı${moved.length ? '. Yeni izin günleri: ' + moved.join(', ') : ''}${best.v >= 1 ? '. Bazı kurallar tutturulamadı, kırmızı uyarılara bak' : ''}.`
     );
   }
   const offsMap = () => {
@@ -10845,6 +10888,7 @@ try {
       if (!best || v < best.v || (v === best.v && ch < best.ch))
         best = { v, ch, S: JSON.parse(JSON.stringify(state.schedule)) };
       if (v === 0 && ch <= 3) break;
+      if (v === 0 && t >= 1) break;
     }
     state.schedule = best.S;
     if (state.weekStart) state.schedules[state.weekStart] = state.schedule;
@@ -10905,7 +10949,8 @@ try {
     });
     let r = null,
       bestS = null;
-    for (const f of [fo, fo2, fo3]) {
+    const fo4 = movedMate ? { [movedMate]: fo[movedMate] } : {};
+    for (const f of [fo, fo2, fo3, fo4]) {
       state.schedule = JSON.parse(JSON.stringify(before));
       const rr = regenBest(f, { [id]: { [d]: k } }, before);
       if (!r || rr.v < r.v) {
@@ -10918,7 +10963,7 @@ try {
     if (state.weekStart) state.schedules[state.weekStart] = state.schedule;
     save();
     toast(
-      `${emp ? emp.name : ''}: ${DAYS[d]} ${KINDS[k].label.toLocaleLowerCase('tr-TR')} yapıldı. Kurallar yeniden uygulandı${pairMsg}${wasOff ? ', izin başka güne alındı' : ''}${r.v ? '. Bazı kurallar tutturulamadı, kırmızı uyarılara bak' : ''}.`
+      `${emp ? emp.name : ''}: ${DAYS[d]} ${KINDS[k].label.toLocaleLowerCase('tr-TR')} yapıldı. Kurallar yeniden uygulandı${pairMsg}${wasOff ? ', izin başka güne alındı' : ''}${r.v >= 1 ? '. Bazı kurallar tutturulamadı, kırmızı uyarılara bak' : ''}.`
     );
   }
   // Yıllık izin: başlangıçtan itibaren n iş günü Y1, Y2…; Pazarlar B (haftalık izin), bayramlar sayılmaz. Gelecek haftalara da yazılır.
@@ -10976,6 +11021,38 @@ try {
     }
     return plan;
   }
+  // Haftayı düzelt: herkesin izin günü yerinde kalır (fazla izin varsa en son elle yazılan kalır),
+  // tam gün, sabah/akşam ve saatler kurallara göre yeniden dağıtılır. Kural yine bozuluyorsa izinler de kaydırılır.
+  function fixWeek() {
+    const emps = sorted(),
+      before = JSON.parse(JSON.stringify(state.schedule)),
+      fo = {},
+      fxOnly = {};
+    for (const e of emps) {
+      const r = state.schedule[e.id] || [];
+      const need = weekSegs(e).reduce((x, sg) => {
+        const yC = sg.idx.filter(i => r[i] && r[i].k === 'Y').length;
+        return x + leaveCap(yC, sg.needB);
+      }, 0);
+      let o = r.map((c, i) => (c && c.k === 'O' && !c.yl && i !== FRI ? i : -1)).filter(i => i >= 0);
+      const fx = o.filter(i => r[i].fx);
+      o = [...fx, ...o.filter(i => !r[i].fx)].slice(0, need).sort();
+      if (o.length) fo[e.id] = o;
+      if (fx.length) fxOnly[e.id] = fx.slice(0, need);
+    }
+    let best = null;
+    for (const f of [fo, fxOnly, {}]) {
+      state.schedule = JSON.parse(JSON.stringify(before));
+      const r = regenBest(f, null, before);
+      if (!best || r.v < best.v) best = { v: r.v, S: JSON.parse(JSON.stringify(state.schedule)) };
+      if (best.v < 1) break;
+    }
+    state.schedule = best.S;
+    if (state.weekStart) state.schedules[state.weekStart] = state.schedule;
+    save();
+    renderSheet();
+    toast(best.v >= 1 ? 'Hafta düzeltildi, ama bazı kurallar tutturulamadı. Kırmızı uyarılara bak.' : 'Hafta kurallara göre düzeltildi.');
+  }
   function refitPerson(id) {
     const e = state.employees.find(x => x.id === id);
     if (!e || !e.name.trim()) return;
@@ -11015,7 +11092,7 @@ try {
         : '') +
       `<p class="net" id="wkTxt" style="margin:10px 6px 0;color:var(--ink)">${weekText(id)}</p>` +
       (c && WORK.includes(c.k)
-        ? `<p style="margin:4px 6px 0;font-weight:500">${state.manualEdit ? 'Manuel: geliş ve çıkış saatini seç; başka hiçbir gün değişmez.' : 'Saati değiştirince bu gün sabitlenir, diğer günler 45 saate göre yeniden ayarlanır.'}</p>`
+        ? `<p style="margin:4px 6px 0;font-weight:500">${state.manualEdit ? 'Manuel: geliş ve çıkış saatini seç; başka hiçbir gün değişmez.' : 'Saati değiştirince bu gün sabitlenir, diğer günler haftalık hedef saate göre yeniden ayarlanır.'}</p>`
         : '') +
       `<button type="button" class="mclose" data-close>Kapat</button>`;
     menu.hidden = false;
@@ -11172,6 +11249,18 @@ try {
       ev.target.closest('.cell[data-emp]')
     ) {
       toast('Vardiyayı MS ve MSY değiştirir.');
+      return;
+    }
+    const act = ev.target.closest('button[data-act]');
+    if (act && act.dataset.act === 'manOff') {
+      state.manualEdit = false;
+      save();
+      renderSheet();
+      toast('Manuel yazma kapalı: değişikliklerde kurallar yeniden uygulanır.');
+      return;
+    }
+    if (act && act.dataset.act === 'fixWeek') {
+      fixWeek();
       return;
     }
     const vb = ev.target.closest('.mtoggle button[data-view]');

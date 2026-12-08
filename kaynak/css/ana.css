@@ -599,6 +599,23 @@ table.grid {
   color: var(--danger);
   font-weight: 600;
 }
+.vd-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.vd-bar .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.vd-bar.bad {
+  border-left: 4px solid var(--danger);
+}
+body[data-role='staff'] .vd-yon,
+body.giris-gt .vd-yon {
+  display: none;
+}
 .intro {
   background: var(--bg);
   border-radius: 10px;
@@ -6404,6 +6421,9 @@ body.giris-lock > .sms-demo:not([hidden]) {
   background: color-mix(in srgb, #e0a21b 16%, var(--panel));
   color: var(--ink);
   border: 1px solid #e0a21b;
+}
+.vd-next[hidden] {
+  display: none;
 }
 .vd-next p {
   margin: 0;

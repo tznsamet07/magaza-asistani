@@ -57,6 +57,12 @@
         if (state.preFullE && k === 'T' && pv === 'M') v++;
         if ((k === 'M' || k === 'T') && !r[d].fx && backFromLeave(S, e.id, d)) v++;
       }
+      // hafif kurallar (0,01'lik): aynı kişiye üst üste tam gün, haftada birden fazla tam gün
+      if (!isPart(e)) {
+        const tN = r.filter(c => c && c.k === 'T').length;
+        if (tN > 1) v += 0.01 * (tN - 1);
+        for (let d = 0; d < 6; d++) if (r[d] && r[d + 1] && r[d].k === 'T' && r[d + 1].k === 'T') v += 0.02;
+      }
     }
     if (state.oneOff)
       for (let d = 0; d < 7; d++) {
@@ -114,7 +120,7 @@
     const variants = [all, Object.fromEntries(Object.entries(all).filter(([k]) => !mates.includes(k))), { [id]: mine }];
     let best = null;
     for (const fo of variants) {
-      for (let t = 0; t < 3; t++) {
+      for (let t = 0; t < 4; t++) {
         fixedOffs = fo;
         try {
           generateCore(emps);
@@ -153,7 +159,7 @@
       }
     }
     toast(
-      `${emp ? emp.name : ''}: izin ${mv != null ? DAYS[mv] + ' yerine ' : ''}${DAYS[d]}. Kurallar yeniden uygulandı${moved.length ? '. Yeni izin günleri: ' + moved.join(', ') : ''}${best.v ? '. Bazı kurallar tutturulamadı, kırmızı uyarılara bak' : ''}.`
+      `${emp ? emp.name : ''}: izin ${mv != null ? DAYS[mv] + ' yerine ' : ''}${DAYS[d]}. Kurallar yeniden uygulandı${moved.length ? '. Yeni izin günleri: ' + moved.join(', ') : ''}${best.v >= 1 ? '. Bazı kurallar tutturulamadı, kırmızı uyarılara bak' : ''}.`
     );
   }
   const offsMap = () => {
@@ -189,6 +195,7 @@
       if (!best || v < best.v || (v === best.v && ch < best.ch))
         best = { v, ch, S: JSON.parse(JSON.stringify(state.schedule)) };
       if (v === 0 && ch <= 3) break;
+      if (v === 0 && t >= 1) break;
     }
     state.schedule = best.S;
     if (state.weekStart) state.schedules[state.weekStart] = state.schedule;
@@ -249,7 +256,8 @@
     });
     let r = null,
       bestS = null;
-    for (const f of [fo, fo2, fo3]) {
+    const fo4 = movedMate ? { [movedMate]: fo[movedMate] } : {};
+    for (const f of [fo, fo2, fo3, fo4]) {
       state.schedule = JSON.parse(JSON.stringify(before));
       const rr = regenBest(f, { [id]: { [d]: k } }, before);
       if (!r || rr.v < r.v) {
@@ -262,7 +270,7 @@
     if (state.weekStart) state.schedules[state.weekStart] = state.schedule;
     save();
     toast(
-      `${emp ? emp.name : ''}: ${DAYS[d]} ${KINDS[k].label.toLocaleLowerCase('tr-TR')} yapıldı. Kurallar yeniden uygulandı${pairMsg}${wasOff ? ', izin başka güne alındı' : ''}${r.v ? '. Bazı kurallar tutturulamadı, kırmızı uyarılara bak' : ''}.`
+      `${emp ? emp.name : ''}: ${DAYS[d]} ${KINDS[k].label.toLocaleLowerCase('tr-TR')} yapıldı. Kurallar yeniden uygulandı${pairMsg}${wasOff ? ', izin başka güne alındı' : ''}${r.v >= 1 ? '. Bazı kurallar tutturulamadı, kırmızı uyarılara bak' : ''}.`
     );
   }
   // Yıllık izin: başlangıçtan itibaren n iş günü Y1, Y2…; Pazarlar B (haftalık izin), bayramlar sayılmaz. Gelecek haftalara da yazılır.
@@ -320,6 +328,38 @@
     }
     return plan;
   }
+  // Haftayı düzelt: herkesin izin günü yerinde kalır (fazla izin varsa en son elle yazılan kalır),
+  // tam gün, sabah/akşam ve saatler kurallara göre yeniden dağıtılır. Kural yine bozuluyorsa izinler de kaydırılır.
+  function fixWeek() {
+    const emps = sorted(),
+      before = JSON.parse(JSON.stringify(state.schedule)),
+      fo = {},
+      fxOnly = {};
+    for (const e of emps) {
+      const r = state.schedule[e.id] || [];
+      const need = weekSegs(e).reduce((x, sg) => {
+        const yC = sg.idx.filter(i => r[i] && r[i].k === 'Y').length;
+        return x + leaveCap(yC, sg.needB);
+      }, 0);
+      let o = r.map((c, i) => (c && c.k === 'O' && !c.yl && i !== FRI ? i : -1)).filter(i => i >= 0);
+      const fx = o.filter(i => r[i].fx);
+      o = [...fx, ...o.filter(i => !r[i].fx)].slice(0, need).sort();
+      if (o.length) fo[e.id] = o;
+      if (fx.length) fxOnly[e.id] = fx.slice(0, need);
+    }
+    let best = null;
+    for (const f of [fo, fxOnly, {}]) {
+      state.schedule = JSON.parse(JSON.stringify(before));
+      const r = regenBest(f, null, before);
+      if (!best || r.v < best.v) best = { v: r.v, S: JSON.parse(JSON.stringify(state.schedule)) };
+      if (best.v < 1) break;
+    }
+    state.schedule = best.S;
+    if (state.weekStart) state.schedules[state.weekStart] = state.schedule;
+    save();
+    renderSheet();
+    toast(best.v >= 1 ? 'Hafta düzeltildi, ama bazı kurallar tutturulamadı. Kırmızı uyarılara bak.' : 'Hafta kurallara göre düzeltildi.');
+  }
   function refitPerson(id) {
     const e = state.employees.find(x => x.id === id);
     if (!e || !e.name.trim()) return;
@@ -359,7 +399,7 @@
         : '') +
       `<p class="net" id="wkTxt" style="margin:10px 6px 0;color:var(--ink)">${weekText(id)}</p>` +
       (c && WORK.includes(c.k)
-        ? `<p style="margin:4px 6px 0;font-weight:500">${state.manualEdit ? 'Manuel: geliş ve çıkış saatini seç; başka hiçbir gün değişmez.' : 'Saati değiştirince bu gün sabitlenir, diğer günler 45 saate göre yeniden ayarlanır.'}</p>`
+        ? `<p style="margin:4px 6px 0;font-weight:500">${state.manualEdit ? 'Manuel: geliş ve çıkış saatini seç; başka hiçbir gün değişmez.' : 'Saati değiştirince bu gün sabitlenir, diğer günler haftalık hedef saate göre yeniden ayarlanır.'}</p>`
         : '') +
       `<button type="button" class="mclose" data-close>Kapat</button>`;
     menu.hidden = false;
@@ -516,6 +556,18 @@
       ev.target.closest('.cell[data-emp]')
     ) {
       toast('Vardiyayı MS ve MSY değiştirir.');
+      return;
+    }
+    const act = ev.target.closest('button[data-act]');
+    if (act && act.dataset.act === 'manOff') {
+      state.manualEdit = false;
+      save();
+      renderSheet();
+      toast('Manuel yazma kapalı: değişikliklerde kurallar yeniden uygulanır.');
+      return;
+    }
+    if (act && act.dataset.act === 'fixWeek') {
+      fixWeek();
       return;
     }
     const vb = ev.target.closest('.mtoggle button[data-view]');
