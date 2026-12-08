@@ -206,6 +206,18 @@
     if (f === 'role' || f === 'izin' || f === 'gender') {
       e[f] = ev.target.value;
       save();
+      // izin günü değişince bu haftanın planı da hemen yeni güne göre yeniden kurulur
+      const row = state.schedule[e.id] || [],
+        d = Number(e.izin),
+        c = row[d];
+      if (
+        f === 'izin' &&
+        e.izin !== 'auto' &&
+        e.name.trim() &&
+        row.some(x => x && WORK.includes(x.k)) &&
+        !(c && ['O', 'R', 'Y', 'H'].includes(c.k))
+      )
+        moveIzin(e.id, d);
       renderSheet();
     }
     if (f === 'araciOk') {

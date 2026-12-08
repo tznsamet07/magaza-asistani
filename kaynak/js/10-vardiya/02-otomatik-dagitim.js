@@ -236,7 +236,8 @@
 
     // 2) Tam gün: izinli kişinin eşi çeker
     const tCnt = {};
-    emps.forEach(e => (tCnt[e.id] = 0));
+    // elle yazılmış tam günler de sayılır: aynı kişiye ikinci tam gün yazılmasın
+    emps.forEach(e => (tCnt[e.id] = S[e.id].filter(c => c && c.k === 'T').length));
     for (let d = 0; d < 7; d++) {
       for (const p of absentOn(d)) {
         if (isPart(p)) continue;
@@ -267,7 +268,8 @@
         let q = null,
           bk = Infinity;
         for (const x of c) {
-          const k = tCnt[x.id] + Math.random() * 0.5;
+          const k =
+            tCnt[x.id] + (isK(nb(S, x.id, d, -1), 'T') || isK(nb(S, x.id, d, 1), 'T') ? 2 : 0) + Math.random() * 0.5;
           if (k < bk) {
             bk = k;
             q = x;
@@ -279,6 +281,7 @@
     }
     emps.forEach(e => {
       if (tCnt[e.id] > 1) pen += (tCnt[e.id] - 1) * 15;
+      for (let d = 0; d < 6; d++) if (isK(S[e.id][d], 'T') && isK(S[e.id][d + 1], 'T')) pen += 25;
     });
 
     // 3) Sabah / akşam
