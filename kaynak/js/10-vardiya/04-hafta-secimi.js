@@ -168,7 +168,7 @@
       }
       totals[e.id] = h;
       const target = weekTargetFor(e),
-        soft = state.weekMode !== 'fixed' && state.weekStart && !weekSegs(e).some(x => x.last);
+        soft = softOk(e);
       const diff = h - target,
         bad = hasPlan && Math.abs(diff) > 0.01 && !soft;
       rows += `<tr><td class="role" title="${ROLE_NAMES[e.role]}">${ROLES[e.role]}</td><td class="name">${esc(e.name)}<small class="mrole">${ROLES[e.role]}</small></td>${cells}
