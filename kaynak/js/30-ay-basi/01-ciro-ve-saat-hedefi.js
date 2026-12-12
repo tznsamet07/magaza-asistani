@@ -115,7 +115,27 @@
       days = monthDays(m),
       pc = distribute(m, P.target),
       dh = distributeHours(m, P.hours, pc);
-    const est = (V.staffHours ? V.staffHours(m) : V.staffCount() * V.monthTargetOf(m)) / days.length;
+    // vardiyası yazılmamış günlere personelin aylık saatinden kalan pay dağıtılır (toplam aylık saate eşit, yarım saatlik)
+    const ayT = V.staffHours ? V.staffHours(m) : V.staffCount() * V.monthTargetOf(m),
+      planH = days.map(d => (V.isHolidayDate(d.ds) ? 0 : V.dayHours(d.ds))),
+      bos = days.map((d, k) => (planH[k] == null ? k : -1)).filter(k => k >= 0),
+      kalan = Math.max(0, ayT - planH.reduce((a, h) => a + (h || 0), 0)),
+      estOf = {};
+    if (bos.length) {
+      const w = bos.map(k => (pc[k] > 0 ? pc[k] : Number(C().weights[days[k].wd]) || 1)),
+        W = w.reduce((a, x) => a + x, 0);
+      let top = 0;
+      bos.forEach((k, j) => {
+        estOf[k] = Math.floor(((kalan * w[j]) / W) * 2) / 2;
+        top += estOf[k];
+      });
+      // kalan yarım saatler en yoğun günlere
+      const sira = bos.slice().sort((a, b) => (pc[b] || 0) - (pc[a] || 0) || days[b].wd - days[a].wd);
+      for (let i = 0; top + 0.25 < kalan && i < 400; i++) {
+        estOf[sira[i % sira.length]] += 0.5;
+        top += 0.5;
+      }
+    }
     let kp = 0,
       ko = 0,
       kh = 0,
@@ -126,7 +146,7 @@
     return days.map((d, k) => {
       const r = P.days[d.i] || {},
         hol = V.isHolidayDate(d.ds);
-      const hp = hol ? 0 : dh ? dh[k] : (V.dayHours(d.ds) ?? Math.round(est * 2) / 2),
+      const hp = hol ? 0 : dh ? dh[k] : (planH[k] ?? estOf[k] ?? 0),
         fromPlan = !!dh || V.dayHours(d.ds) != null;
       kp += pc[k];
       kh += hp;

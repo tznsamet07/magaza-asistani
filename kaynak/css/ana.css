@@ -612,6 +612,13 @@ table.grid {
 .vd-bar.bad {
   border-left: 4px solid var(--danger);
 }
+.vd-per {
+  display: none;
+}
+body[data-role='staff'] .vd-per,
+body.giris-gt .vd-per {
+  display: block;
+}
 body[data-role='staff'] .vd-yon,
 body.giris-gt .vd-yon {
   display: none;

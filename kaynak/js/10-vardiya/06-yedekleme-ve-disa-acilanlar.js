@@ -267,7 +267,36 @@
       return { id: e.id, name: e.name, role: e.role, days, fiks: monthTargetFor(e, ym) };
     });
   }
+  // Onaylanan izin/rapor yazılmış plana işlenir ve hafta kurallara göre yeniden dengelenir
+  // (haftalık izin taşınır, eşine tam gün yazılır, saatler tamamlanır). Geçmiş günler değişmez.
+  function izinIsle(id, ds, k) {
+    const dt = new Date(ds + 'T12:00:00'),
+      d = (dt.getDay() + 6) % 7;
+    dt.setDate(dt.getDate() - d);
+    const w = ymd(dt),
+      sc = state.schedules[w];
+    const planli = sc && Object.values(sc).some(r => Array.isArray(r) && r.some(c => c && WORK.includes(c.k)));
+    if (!planli || ds < ymd(new Date()) || !state.employees.some(e => e.id === id)) return 0;
+    const cur = sc[id] && sc[id][d];
+    if (cur && cur.k === k) return 0;
+    const orig = state.weekStart,
+      origS = state.schedule;
+    state.weekStart = w;
+    state.schedule = sc;
+    if (!sc[id]) sc[id] = Array(7).fill(null);
+    try {
+      if (k === 'O') moveIzin(id, d);
+      else applyKind(id, d, k);
+    } finally {
+      const yeni = state.schedules[w];
+      state.weekStart = orig;
+      state.schedule = orig === w ? yeni : origS;
+      save();
+    }
+    return 1;
+  }
   window.__vardiya = {
+    izinIsle,
     mevcut: mevcutOf,
     state: () => state,
     save,

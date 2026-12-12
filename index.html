@@ -975,6 +975,13 @@ table.grid {
 .vd-bar.bad {
   border-left: 4px solid var(--danger);
 }
+.vd-per {
+  display: none;
+}
+body[data-role='staff'] .vd-per,
+body.giris-gt .vd-per {
+  display: block;
+}
 body[data-role='staff'] .vd-yon,
 body.giris-gt .vd-yon {
   display: none;
@@ -8059,7 +8066,7 @@ try {
       <button type="button" class="btn" id="hsCikis" style="width:100%;margin-top:12px">Çıkış yap / kullanıcı değiştir</button>
       <label id="otoRow" class="oto-row" hidden>Otomatik çıkış<select id="otoSel" class="ssel"><option value="5">5 dakika işlem yoksa</option><option value="10">10 dakika işlem yoksa</option><option value="30">30 dakika işlem yoksa</option><option value="0">Kapalı</option></select></label>
       <p class="hint" id="otoHint" style="margin:6px 0 0" hidden>Mağaza telefonu ortak kullanıldığı için bir süre dokunulmazsa çıkış yapılır; sonraki kişi kendi siciliyle girer.</p>
-      <button type="button" class="btn" id="demoSifir" style="width:100%;margin-top:12px">Demo verisini sıfırla</button>
+      <button type="button" class="btn" id="demoSifir" style="display:block;box-sizing:border-box;width:100%;margin-top:12px">Demo verisini sıfırla</button>
       <p class="hint" style="margin:6px 0 0">Sunumdan önce örnek mesajları, raporları ve kayıtları ilk hâline döndürür. Renk ayarı korunur.</p>
     </details>
     <details class="box sect" id="mgBox" open hidden><summary><h2 id="mgBoxT">Mağazam</h2></summary><div id="mgBody"></div></details>
@@ -10449,7 +10456,7 @@ try {
           <td class="no-print"><input type="number" step="0.5" min="0" data-adj="${ym}" data-emp="${e.id}" value="${adj[e.id] ? adj[e.id] : ''}" placeholder="0" aria-label="${esc(e.name)} ${MONTHS[m - 1]} uygulama dışı saat"></td></tr>`;
             })
             .join('') +
-          `</tbody></table></div>${emps.some(e => r[e.id].assumed) ? `<p class="hint" style="margin:6px 0 0">* Ayın uygulamada kaydı olmayan geçmiş günleri normal çalışılmış (günde ${fmt(Math.round((tgt / new Date(y, m, 0).getDate()) * 100) / 100)} saat) sayıldı. Gerçek saat farklıysa “Uygulama dışı saat”e o günlerin toplamını yaz.</p>` : ''}<p class="hint" style="margin:6px 0 0">Bu ay uygulamada kayıtlı tüm haftaların toplamı (bu haftanın planı dahil). Uygulamayı kullanmadan önce çalışılan saatleri “Uygulama dışı saat”e yaz.</p></div>`
+          `</tbody></table></div>${emps.some(e => r[e.id].assumed) ? `<p class="hint vd-yon" style="margin:6px 0 0">* Ayın uygulamada kaydı olmayan geçmiş günleri normal çalışılmış (günde ${fmt(Math.round((tgt / new Date(y, m, 0).getDate()) * 100) / 100)} saat) sayıldı. Gerçek saat farklıysa “Uygulama dışı saat”e o günlerin toplamını yaz.</p>` : ''}<p class="hint vd-yon" style="margin:6px 0 0">Bu ay uygulamada kayıtlı tüm haftaların toplamı (bu haftanın planı dahil). Uygulamayı kullanmadan önce çalışılan saatleri “Uygulama dışı saat”e yaz.</p></div>`
         );
       })
       .join('');
@@ -10752,7 +10759,8 @@ try {
         .map(k => `<span><i style="background:${k.color}"></i>${k.label}</span>`)
         .join('')}</div>
     </div>
-    ${hasPlan ? '' : '<div class="intro no-print">Rapor ve yıllık izinler varsa önce tabloda işaretle (kutuya tıkla), sonra <b>Plan oluştur</b>\'a bas. Program bunları koruyarak planı kurar.</div>'}
+    ${hasPlan ? '' : '<div class="intro no-print vd-per">Bu haftanın vardiyası henüz yazılmadı. Mağaza sorumlusu yazınca burada görünür.</div>'}
+    ${hasPlan ? '' : '<div class="intro no-print vd-yon">Rapor ve yıllık izinler varsa önce tabloda işaretle (kutuya tıkla), sonra <b>Plan oluştur</b>\'a bas. Program bunları koruyarak planı kurar.</div>'}
     ${hasPlan && state.manualEdit ? '<div class="intro vd-bar no-print vd-yon"><span><b>Manuel yazma açık.</b> Bir kutuyu değiştirince diğer günler ve kişiler düzeltilmez.</span><button type="button" class="btn" data-act="manOff">Kapat</button></div>' : ''}
     ${hasPlan && issues.length ? `<div class="intro vd-bar bad no-print vd-yon"><span><b>${issues.length} uyarı var.</b> İzin günleri korunur, diğer her şey kurallara göre yeniden dağıtılır.</span><button type="button" class="btn primary" data-act="fixWeek">Haftayı düzelt</button></div>` : ''}
     ${mobileView(emps, cellHtml, totals, hasPlan, null, issues)}
@@ -10767,7 +10775,7 @@ try {
     ${monthBlock(emps)}
     <div class="notes no-print">
       ${issues.length ? issues.map(t => `<p class="bad">${esc(t)}</p>`).join('') : hasPlan ? '<p>Tüm kurallar sağlanıyor, herkes hedef saatte.</p>' : ''}
-      <p>Kutuya tıklayınca vardiya türünü ve saatlerini değiştirebilirsin. Bir saati değiştirdiğinde o gün sabitlenir (kesikli çerçeve) ve kişinin diğer günleri haftalık hedef saate göre kendiliğinden yeniden ayarlanır.</p>
+      <p class="vd-yon">Kutuya tıklayınca vardiya türünü ve saatlerini değiştirebilirsin. Bir saati değiştirdiğinde o gün sabitlenir (kesikli çerçeve) ve kişinin diğer günleri haftalık hedef saate göre kendiliğinden yeniden ayarlanır.</p>
     </div>`;
   }
 
@@ -11746,7 +11754,36 @@ try {
       return { id: e.id, name: e.name, role: e.role, days, fiks: monthTargetFor(e, ym) };
     });
   }
+  // Onaylanan izin/rapor yazılmış plana işlenir ve hafta kurallara göre yeniden dengelenir
+  // (haftalık izin taşınır, eşine tam gün yazılır, saatler tamamlanır). Geçmiş günler değişmez.
+  function izinIsle(id, ds, k) {
+    const dt = new Date(ds + 'T12:00:00'),
+      d = (dt.getDay() + 6) % 7;
+    dt.setDate(dt.getDate() - d);
+    const w = ymd(dt),
+      sc = state.schedules[w];
+    const planli = sc && Object.values(sc).some(r => Array.isArray(r) && r.some(c => c && WORK.includes(c.k)));
+    if (!planli || ds < ymd(new Date()) || !state.employees.some(e => e.id === id)) return 0;
+    const cur = sc[id] && sc[id][d];
+    if (cur && cur.k === k) return 0;
+    const orig = state.weekStart,
+      origS = state.schedule;
+    state.weekStart = w;
+    state.schedule = sc;
+    if (!sc[id]) sc[id] = Array(7).fill(null);
+    try {
+      if (k === 'O') moveIzin(id, d);
+      else applyKind(id, d, k);
+    } finally {
+      const yeni = state.schedules[w];
+      state.weekStart = orig;
+      state.schedule = orig === w ? yeni : origS;
+      save();
+    }
+    return 1;
+  }
   window.__vardiya = {
+    izinIsle,
     mevcut: mevcutOf,
     state: () => state,
     save,
@@ -14637,7 +14674,27 @@ const EAN = (() => {
       days = monthDays(m),
       pc = distribute(m, P.target),
       dh = distributeHours(m, P.hours, pc);
-    const est = (V.staffHours ? V.staffHours(m) : V.staffCount() * V.monthTargetOf(m)) / days.length;
+    // vardiyası yazılmamış günlere personelin aylık saatinden kalan pay dağıtılır (toplam aylık saate eşit, yarım saatlik)
+    const ayT = V.staffHours ? V.staffHours(m) : V.staffCount() * V.monthTargetOf(m),
+      planH = days.map(d => (V.isHolidayDate(d.ds) ? 0 : V.dayHours(d.ds))),
+      bos = days.map((d, k) => (planH[k] == null ? k : -1)).filter(k => k >= 0),
+      kalan = Math.max(0, ayT - planH.reduce((a, h) => a + (h || 0), 0)),
+      estOf = {};
+    if (bos.length) {
+      const w = bos.map(k => (pc[k] > 0 ? pc[k] : Number(C().weights[days[k].wd]) || 1)),
+        W = w.reduce((a, x) => a + x, 0);
+      let top = 0;
+      bos.forEach((k, j) => {
+        estOf[k] = Math.floor(((kalan * w[j]) / W) * 2) / 2;
+        top += estOf[k];
+      });
+      // kalan yarım saatler en yoğun günlere
+      const sira = bos.slice().sort((a, b) => (pc[b] || 0) - (pc[a] || 0) || days[b].wd - days[a].wd);
+      for (let i = 0; top + 0.25 < kalan && i < 400; i++) {
+        estOf[sira[i % sira.length]] += 0.5;
+        top += 0.5;
+      }
+    }
     let kp = 0,
       ko = 0,
       kh = 0,
@@ -14648,7 +14705,7 @@ const EAN = (() => {
     return days.map((d, k) => {
       const r = P.days[d.i] || {},
         hol = V.isHolidayDate(d.ds);
-      const hp = hol ? 0 : dh ? dh[k] : (V.dayHours(d.ds) ?? Math.round(est * 2) / 2),
+      const hp = hol ? 0 : dh ? dh[k] : (planH[k] ?? estOf[k] ?? 0),
         fromPlan = !!dh || V.dayHours(d.ds) != null;
       kp += pc[k];
       kh += hp;
@@ -16182,7 +16239,8 @@ const EAN = (() => {
   let wk = monOf(new Date()),
     day = (() => {
       const wd = (new Date().getDay() + 6) % 7;
-      return wd >= 6 ? 'paz' : wd >= 4 ? 'cum' : 'sal';
+      // sıradaki aktüel günü: Pzt-Sal → Salı, Çar-Cuma → Cuma, Cmt-Paz → Pazar
+      return wd >= 5 ? 'paz' : wd >= 2 ? 'cum' : 'sal';
     })(),
     editId = null,
     img = null;
@@ -18448,7 +18506,7 @@ const EAN = (() => {
           : gec
             ? '<span class="pf-warn">Vardiya değişti</span>'
             : '<span class="pf-none">Bekliyor</span>';
-      return `<tr><th rowspan="2" class="ad">${esc(r.name)}<small>${RL[r.role] || esc(r.role)}</small></th>${hcell}<td class="tt">${hc(s.top + s.is)}</td><td class="tt">${hc(r.fiks)}</td><td class="tt ${s.top + s.is - r.fiks < -0.01 ? 'neg' : ''}">${fP(s.top + s.is - r.fiks)}</td><td class="tt">${fN(s.mola)}</td><td class="tt">${s.b}</td><td class="tt">${s.yi}</td><td class="tt">${s.ra}</td><td class="tt">${hc(s.rt)}</td><td class="tt" rowspan="2">${imz}</td></tr><tr class="dkr">${dcell}<td colspan="8" class="dkl">Dinlenme süresi (dk)</td></tr>`;
+      return `<tr><th rowspan="2" class="ad">${esc(r.name)}<small>${RL[r.role] || esc(r.role)}</small></th>${hcell}<td class="tt">${hc(s.top + s.is)}</td><td class="tt">${hc(r.fiks)}</td><td class="tt ${s.top + s.is && s.top + s.is - r.fiks < -0.01 ? 'neg' : ''}">${s.top + s.is ? fP(s.top + s.is - r.fiks) : ''}</td><td class="tt">${fN(s.mola)}</td><td class="tt">${s.b}</td><td class="tt">${s.yi}</td><td class="tt">${s.ra}</td><td class="tt">${hc(s.rt)}</td><td class="tt" rowspan="2">${imz}</td></tr><tr class="dkr">${dcell}<td colspan="8" class="dkl">Dinlenme süresi (dk)</td></tr>`;
     }).join('');
     const kim = ben && R.find(r => r.id === ben),
       kimIm = kim && I[kim.id] && I[kim.id].k === imzaKey(kim);
@@ -19073,7 +19131,35 @@ const EAN = (() => {
           'c'
         );
     } else if (S) {
+      // kendi vardiyası: bugün ve yarın
+      const vd = (() => {
+        if (!g || !g.empId || !V) return '';
+        const st0 = V.state(),
+          gun = off => {
+            const d = new Date();
+            d.setDate(d.getDate() + off);
+            const wd = (d.getDay() + 6) % 7,
+              m = new Date(d);
+            m.setDate(d.getDate() - wd);
+            const w = m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0') + '-' + String(m.getDate()).padStart(2, '0');
+            const W = (st0.schedules || {})[w],
+              yazili = W && Object.values(W).some(r => Array.isArray(r) && r.some(c => c && ['M', 'E', 'T', 'A'].includes(c.k)));
+            const c = W && W[g.empId] && W[g.empId][wd];
+            return { w, yazili, c };
+          },
+          TX = { M: 'Sabah', E: 'Akşam', T: 'Tam gün', A: 'Aracı', O: 'İzinli (B)', R: 'Raporlu', Y: 'Yıllık izin', H: 'Bayram, kapalı' },
+          yaz = x =>
+            !x.yazili
+              ? 'Vardiya henüz yazılmadı'
+              : !x.c || !x.c.k
+                ? 'Vardiyan yazılmamış'
+                : (TX[x.c.k] || x.c.k) + (x.c.s && x.c.e ? ` ${x.c.s}–${x.c.e}` : '') + (x.c.s2 && x.c.e2 ? `, ${x.c.s2}–${x.c.e2}` : '');
+        const b = gun(0),
+          y = gun(1);
+        return stat(null, 'Bugün: ' + esc(yaz(b)), 'Yarın: ' + esc(yaz(y)), 'v:' + b.w);
+      })();
       const sk =
+        vd +
         (S.sevk ? stat(null, 'Sevkiyat', S.sevk, 'c') : '') +
         (() => {
           const o = window.__sipBugun && window.__sipBugun();
@@ -20914,6 +21000,7 @@ const EAN = (() => {
           new Notification(v.t, { body: v.d, tag: 'vardiya-gunu' });
       } catch (e) {}
   }
+  const ymdD = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   function planIsle(x) {
     const st = V.state(),
       E = st.employees || [],
@@ -20942,7 +21029,8 @@ const EAN = (() => {
           W[a.id][i] = W[b.id][i];
           W[b.id][i] = t;
           n++;
-        } else {
+        } else if (V.izinIsle && V.izinIsle(p.id, ymdD(d), K)) n++;
+        else if (!V.izinIsle) {
           if (!W[p.id]) W[p.id] = [];
           W[p.id][i] = { k: K };
           n++;

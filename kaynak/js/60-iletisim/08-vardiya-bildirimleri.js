@@ -215,6 +215,7 @@
           new Notification(v.t, { body: v.d, tag: 'vardiya-gunu' });
       } catch (e) {}
   }
+  const ymdD = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   function planIsle(x) {
     const st = V.state(),
       E = st.employees || [],
@@ -243,7 +244,8 @@
           W[a.id][i] = W[b.id][i];
           W[b.id][i] = t;
           n++;
-        } else {
+        } else if (V.izinIsle && V.izinIsle(p.id, ymdD(d), K)) n++;
+        else if (!V.izinIsle) {
           if (!W[p.id]) W[p.id] = [];
           W[p.id][i] = { k: K };
           n++;

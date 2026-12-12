@@ -167,7 +167,35 @@
           'c'
         );
     } else if (S) {
+      // kendi vardiyası: bugün ve yarın
+      const vd = (() => {
+        if (!g || !g.empId || !V) return '';
+        const st0 = V.state(),
+          gun = off => {
+            const d = new Date();
+            d.setDate(d.getDate() + off);
+            const wd = (d.getDay() + 6) % 7,
+              m = new Date(d);
+            m.setDate(d.getDate() - wd);
+            const w = m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0') + '-' + String(m.getDate()).padStart(2, '0');
+            const W = (st0.schedules || {})[w],
+              yazili = W && Object.values(W).some(r => Array.isArray(r) && r.some(c => c && ['M', 'E', 'T', 'A'].includes(c.k)));
+            const c = W && W[g.empId] && W[g.empId][wd];
+            return { w, yazili, c };
+          },
+          TX = { M: 'Sabah', E: 'Akşam', T: 'Tam gün', A: 'Aracı', O: 'İzinli (B)', R: 'Raporlu', Y: 'Yıllık izin', H: 'Bayram, kapalı' },
+          yaz = x =>
+            !x.yazili
+              ? 'Vardiya henüz yazılmadı'
+              : !x.c || !x.c.k
+                ? 'Vardiyan yazılmamış'
+                : (TX[x.c.k] || x.c.k) + (x.c.s && x.c.e ? ` ${x.c.s}–${x.c.e}` : '') + (x.c.s2 && x.c.e2 ? `, ${x.c.s2}–${x.c.e2}` : '');
+        const b = gun(0),
+          y = gun(1);
+        return stat(null, 'Bugün: ' + esc(yaz(b)), 'Yarın: ' + esc(yaz(y)), 'v:' + b.w);
+      })();
       const sk =
+        vd +
         (S.sevk ? stat(null, 'Sevkiyat', S.sevk, 'c') : '') +
         (() => {
           const o = window.__sipBugun && window.__sipBugun();
