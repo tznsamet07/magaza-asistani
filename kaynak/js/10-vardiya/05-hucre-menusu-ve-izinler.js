@@ -330,7 +330,21 @@
   }
   // Haftayı düzelt: herkesin izin günü yerinde kalır (fazla izin varsa en son elle yazılan kalır),
   // tam gün, sabah/akşam ve saatler kurallara göre yeniden dağıtılır. Kural yine bozuluyorsa izinler de kaydırılır.
-  function fixWeek() {
+  // Vardiya ayarı değişince: bu haftanın planı yazılmışsa hemen yeni ayara göre yeniden kurulur (izinler ve geçmiş günler korunur)
+  function ayarDegisti() {
+    save();
+    const planli = Object.values(state.schedule || {}).some(r => Array.isArray(r) && r.some(c => c && WORK.includes(c.k)));
+    if (!planli || state.manualEdit || pastIdx().length === 7) {
+      renderSheet();
+      return;
+    }
+    clearTimeout(ayarT);
+    renderSheet();
+    // art arda birkaç ayar değişirse plan bir kez kurulur
+    ayarT = setTimeout(() => fixWeek('Plan yeni ayara göre güncellendi.'), 250);
+  }
+  let ayarT;
+  function fixWeek(okMsg) {
     const emps = sorted(),
       before = JSON.parse(JSON.stringify(state.schedule)),
       fo = {},
@@ -341,7 +355,14 @@
         const yC = sg.idx.filter(i => r[i] && r[i].k === 'Y').length;
         return x + leaveCap(yC, sg.needB);
       }, 0);
-      let o = r.map((c, i) => (c && c.k === 'O' && !c.yl && i !== FRI ? i : -1)).filter(i => i >= 0);
+      // artık izin verilemeyen günlerdeki izin (Cuma, sayım, bayram, izinsiz Pazar) yeniden yerleştirilir
+      let o = r
+        .map((c, i) =>
+          c && c.k === 'O' && !c.yl && i !== FRI && !countOf(i) && !holidayOf(i) && !(state.sunNoIzin && i === 6)
+            ? i
+            : -1
+        )
+        .filter(i => i >= 0);
       const fx = o.filter(i => r[i].fx);
       o = [...fx, ...o.filter(i => !r[i].fx)].slice(0, need).sort();
       if (o.length) fo[e.id] = o;
@@ -358,7 +379,8 @@
     if (state.weekStart) state.schedules[state.weekStart] = state.schedule;
     save();
     renderSheet();
-    toast(best.v >= 1 ? 'Hafta düzeltildi, ama bazı kurallar tutturulamadı. Kırmızı uyarılara bak.' : 'Hafta kurallara göre düzeltildi.');
+    const ok = typeof okMsg === 'string' ? okMsg : 'Hafta kurallara göre düzeltildi.';
+    toast(best.v >= 1 ? ok.replace(/\.$/, '') + ', ama bazı kurallar tutturulamadı. Kırmızı uyarılara bak.' : ok);
   }
   function refitPerson(id) {
     const e = state.employees.find(x => x.id === id);
@@ -613,39 +635,72 @@
     state.holidays.push({ d, n: $('holName').value.trim() || 'Bayram' });
     $('holDate').value = '';
     $('holName').value = '';
-    save();
     renderHolidays();
-    renderSheet();
+    ayarDegisti();
     toast('Bayram günü eklendi. O haftanın planını yeniden oluşturmayı unutma.');
   });
   $('holList').addEventListener('click', ev => {
     const b = ev.target.closest('[data-hdel]');
     if (!b) return;
     state.holidays = (state.holidays || []).filter(h => h.d !== b.dataset.hdel);
-    save();
     renderHolidays();
-    renderSheet();
+    ayarDegisti();
   });
-  $('cntAdd').addEventListener('click', () => {
+  // Sayım günü eklenince ya da silinince o haftanın planı varsa hemen yeniden kurulur
+  // (izinler yerinde kalır, sayım gününe düşen izin başka güne alınır; geçmiş günler değişmez)
+  function rebuildWeekOf(ds) {
+    const dt = new Date(ds + 'T12:00:00');
+    dt.setDate(dt.getDate() - ((dt.getDay() + 6) % 7));
+    const w = ymd(dt),
+      sc = state.schedules[w];
+    const planli = sc && Object.values(sc).some(r => Array.isArray(r) && r.some(c => c && WORK.includes(c.k)));
+    if (!planli || ds < ymd(new Date())) return false;
+    const orig = state.weekStart,
+      origS = state.schedule;
+    state.weekStart = w;
+    state.schedule = sc;
+    const wd = (new Date(ds + 'T12:00:00').getDay() + 6) % 7;
+    const fo = offsMap();
+    Object.keys(fo).forEach(id => (fo[id] = fo[id].filter(i => i !== wd)));
+    regenBest(fo, null, JSON.parse(JSON.stringify(sc)));
+    state.schedules[w] = state.schedule;
+    state.weekStart = orig;
+    state.schedule = orig === w ? state.schedules[w] : origS;
+    save();
+    return true;
+  }
+  function addCount() {
     const d = $('cntDate').value;
     if (!d) {
       toast('Önce tarih seç.');
       return;
     }
     state.countDays = (state.countDays || []).filter(h => h.d !== d);
-    state.countDays.push({ d, n: 'Sayım', part: $('cntPart').value });
+    const part = $('cntPart').value;
+    state.countDays.push({ d, n: 'Sayım', part });
     $('cntDate').value = '';
     $('cntName').value = '';
     save();
+    const yeni = rebuildWeekOf(d);
     renderCounts();
     renderSheet();
-    toast('Sayım günü eklendi. O haftanın planını yeniden oluşturmayı unutma.');
+    const f = new Date(d + 'T12:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+    toast(
+      `${f} ${CPART[part]} sayımı eklendi.` +
+        (yeni ? ' O haftanın planı sayıma göre yeniden yapıldı.' : ' O haftanın planını oluşturunca sayım uygulanır.')
+    );
+  }
+  $('cntAdd').addEventListener('click', addCount);
+  // tarihi seçmek yeterli: Ekle'ye basmayı unutunca sayım kaybolmasın
+  $('cntDate').addEventListener('change', () => {
+    if ($('cntDate').value) addCount();
   });
   $('cntList').addEventListener('click', ev => {
     const b = ev.target.closest('[data-cdel]');
     if (!b) return;
     state.countDays = (state.countDays || []).filter(h => h.d !== b.dataset.cdel);
     save();
+    if (rebuildWeekOf(b.dataset.cdel)) toast('Sayım günü silindi, o haftanın planı yeniden yapıldı.');
     renderCounts();
     renderSheet();
   });

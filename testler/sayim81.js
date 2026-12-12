@@ -1,0 +1,20 @@
+// Vardiya: sayım günü tarihi seçilince eklenir ve yazılmış hafta hemen sayıma göre yeniden kurulur; ayar değişince plan güncellenir
+const {chromium}=require(process.env.PW||'playwright');const sh=(process.env.CIKTI||require('os').tmpdir()+'/')+'';const F='file://'+(process.argv[2]||require('path').join(__dirname,'..','index.html'));
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.clock.install({time:new Date('2026-12-12T18:00:00')});await p.goto(F);await p.waitForTimeout(400);
+await p.fill('#grSicil','104512');await p.click('#grGo');await p.fill('#grTel','05321234567');await p.click('#grGo');await p.click('#smsDemo');await p.waitForTimeout(700);await p.evaluate(()=>{const d=document.querySelector('dialog[open]');if(d)d.close();});
+await p.evaluate(()=>window.__setTab('v'));await p.waitForTimeout(300);await p.evaluate(()=>{window.__vardiya.setWeek('2026-12-14');window.__vardiya.state().countDays=[];window.__vardiya.save()});
+await p.click('#genBtn');await p.waitForTimeout(300);if(await p.locator('#qYes').isVisible())await p.click('#qYes');await p.waitForTimeout(300);
+await p.evaluate(()=>{window.__vardiyaAyarlari(true);document.querySelectorAll('details.vd-set').forEach(d=>d.open=true)});
+const S=()=>p.evaluate(()=>{const s=window.__vardiya.state();return s.employees.map(e=>(s.schedule[e.id]||[]).map(c=>c?{...c}:null))});
+let ok=true;const ck=(n,v)=>{console.log((v?'✓ ':'✗ ')+n);if(!v)ok=false};
+await p.selectOption('#cntPart','gun');await p.fill('#cntDate','2026-12-16');await p.waitForTimeout(500);
+let r=await S();ck('tüm gün sayım: Çarşamba çalışan herkes tam gün',r.every(x=>x[2]&&x[2].k==='T'));
+await p.selectOption('#cntPart','sabah');await p.fill('#cntDate','2026-12-17');await p.waitForTimeout(500);
+r=await S();const th=r.map(x=>x[3]).filter(c=>c&&c.k!=='O');ck('sabah sayım: Perşembe herkes 07:45 gelir',th.length&&th.every(c=>c.s==='07:45'));ck('sayım günü izin yok',!r.some(x=>(x[2]&&x[2].k==='O')||(x[3]&&x[3].k==='O')));
+await p.selectOption('#cntPart','aksam');await p.fill('#cntDate','2026-12-19');await p.waitForTimeout(500);
+r=await S();ck('akşam sayım: Cumartesi sabahçılar sayıma döner',r.map(x=>x[5]).some(c=>c&&c.k==='A'&&c.cnt&&c.s2==='19:00'));
+await p.screenshot({path:sh+'sayim81.png'});
+await p.evaluate(()=>{const el=document.getElementById('open');el.value='08:30';el.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(700);
+r=await S();ck('açılış saati değişince plan güncellenir',r.flat().filter(c=>c&&['M','T'].includes(c.k)&&!c.cnt).every(c=>c.s==='08:30'));
+console.log('errs',errs);await b.close();process.exit(ok?0:1);})();
