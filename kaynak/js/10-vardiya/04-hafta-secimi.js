@@ -296,7 +296,8 @@
         .map(k => `<span><i style="background:${k.color}"></i>${k.label}</span>`)
         .join('')}</div>
     </div>
-    ${hasPlan ? '' : '<div class="intro no-print">Rapor ve yıllık izinler varsa önce tabloda işaretle (kutuya tıkla), sonra <b>Plan oluştur</b>\'a bas. Program bunları koruyarak planı kurar.</div>'}
+    ${hasPlan ? '' : '<div class="intro no-print vd-per">Bu haftanın vardiyası henüz yazılmadı. Mağaza sorumlusu yazınca burada görünür.</div>'}
+    ${hasPlan ? '' : '<div class="intro no-print vd-yon">Rapor ve yıllık izinler varsa önce tabloda işaretle (kutuya tıkla), sonra <b>Plan oluştur</b>\'a bas. Program bunları koruyarak planı kurar.</div>'}
     ${hasPlan && state.manualEdit ? '<div class="intro vd-bar no-print vd-yon"><span><b>Manuel yazma açık.</b> Bir kutuyu değiştirince diğer günler ve kişiler düzeltilmez.</span><button type="button" class="btn" data-act="manOff">Kapat</button></div>' : ''}
     ${hasPlan && issues.length ? `<div class="intro vd-bar bad no-print vd-yon"><span><b>${issues.length} uyarı var.</b> İzin günleri korunur, diğer her şey kurallara göre yeniden dağıtılır.</span><button type="button" class="btn primary" data-act="fixWeek">Haftayı düzelt</button></div>` : ''}
     ${mobileView(emps, cellHtml, totals, hasPlan, null, issues)}
@@ -311,7 +312,7 @@
     ${monthBlock(emps)}
     <div class="notes no-print">
       ${issues.length ? issues.map(t => `<p class="bad">${esc(t)}</p>`).join('') : hasPlan ? '<p>Tüm kurallar sağlanıyor, herkes hedef saatte.</p>' : ''}
-      <p>Kutuya tıklayınca vardiya türünü ve saatlerini değiştirebilirsin. Bir saati değiştirdiğinde o gün sabitlenir (kesikli çerçeve) ve kişinin diğer günleri haftalık hedef saate göre kendiliğinden yeniden ayarlanır.</p>
+      <p class="vd-yon">Kutuya tıklayınca vardiya türünü ve saatlerini değiştirebilirsin. Bir saati değiştirdiğinde o gün sabitlenir (kesikli çerçeve) ve kişinin diğer günleri haftalık hedef saate göre kendiliğinden yeniden ayarlanır.</p>
     </div>`;
   }
 

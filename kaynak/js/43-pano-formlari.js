@@ -272,7 +272,7 @@
           : gec
             ? '<span class="pf-warn">Vardiya değişti</span>'
             : '<span class="pf-none">Bekliyor</span>';
-      return `<tr><th rowspan="2" class="ad">${esc(r.name)}<small>${RL[r.role] || esc(r.role)}</small></th>${hcell}<td class="tt">${hc(s.top + s.is)}</td><td class="tt">${hc(r.fiks)}</td><td class="tt ${s.top + s.is - r.fiks < -0.01 ? 'neg' : ''}">${fP(s.top + s.is - r.fiks)}</td><td class="tt">${fN(s.mola)}</td><td class="tt">${s.b}</td><td class="tt">${s.yi}</td><td class="tt">${s.ra}</td><td class="tt">${hc(s.rt)}</td><td class="tt" rowspan="2">${imz}</td></tr><tr class="dkr">${dcell}<td colspan="8" class="dkl">Dinlenme süresi (dk)</td></tr>`;
+      return `<tr><th rowspan="2" class="ad">${esc(r.name)}<small>${RL[r.role] || esc(r.role)}</small></th>${hcell}<td class="tt">${hc(s.top + s.is)}</td><td class="tt">${hc(r.fiks)}</td><td class="tt ${s.top + s.is && s.top + s.is - r.fiks < -0.01 ? 'neg' : ''}">${s.top + s.is ? fP(s.top + s.is - r.fiks) : ''}</td><td class="tt">${fN(s.mola)}</td><td class="tt">${s.b}</td><td class="tt">${s.yi}</td><td class="tt">${s.ra}</td><td class="tt">${hc(s.rt)}</td><td class="tt" rowspan="2">${imz}</td></tr><tr class="dkr">${dcell}<td colspan="8" class="dkl">Dinlenme süresi (dk)</td></tr>`;
     }).join('');
     const kim = ben && R.find(r => r.id === ben),
       kimIm = kim && I[kim.id] && I[kim.id].k === imzaKey(kim);

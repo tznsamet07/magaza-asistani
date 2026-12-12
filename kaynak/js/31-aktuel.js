@@ -36,7 +36,8 @@
   let wk = monOf(new Date()),
     day = (() => {
       const wd = (new Date().getDay() + 6) % 7;
-      return wd >= 6 ? 'paz' : wd >= 4 ? 'cum' : 'sal';
+      // sıradaki aktüel günü: Pzt-Sal → Salı, Çar-Cuma → Cuma, Cmt-Paz → Pazar
+      return wd >= 5 ? 'paz' : wd >= 2 ? 'cum' : 'sal';
     })(),
     editId = null,
     img = null;

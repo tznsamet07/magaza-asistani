@@ -388,7 +388,7 @@
           <td class="no-print"><input type="number" step="0.5" min="0" data-adj="${ym}" data-emp="${e.id}" value="${adj[e.id] ? adj[e.id] : ''}" placeholder="0" aria-label="${esc(e.name)} ${MONTHS[m - 1]} uygulama dışı saat"></td></tr>`;
             })
             .join('') +
-          `</tbody></table></div>${emps.some(e => r[e.id].assumed) ? `<p class="hint" style="margin:6px 0 0">* Ayın uygulamada kaydı olmayan geçmiş günleri normal çalışılmış (günde ${fmt(Math.round((tgt / new Date(y, m, 0).getDate()) * 100) / 100)} saat) sayıldı. Gerçek saat farklıysa “Uygulama dışı saat”e o günlerin toplamını yaz.</p>` : ''}<p class="hint" style="margin:6px 0 0">Bu ay uygulamada kayıtlı tüm haftaların toplamı (bu haftanın planı dahil). Uygulamayı kullanmadan önce çalışılan saatleri “Uygulama dışı saat”e yaz.</p></div>`
+          `</tbody></table></div>${emps.some(e => r[e.id].assumed) ? `<p class="hint vd-yon" style="margin:6px 0 0">* Ayın uygulamada kaydı olmayan geçmiş günleri normal çalışılmış (günde ${fmt(Math.round((tgt / new Date(y, m, 0).getDate()) * 100) / 100)} saat) sayıldı. Gerçek saat farklıysa “Uygulama dışı saat”e o günlerin toplamını yaz.</p>` : ''}<p class="hint vd-yon" style="margin:6px 0 0">Bu ay uygulamada kayıtlı tüm haftaların toplamı (bu haftanın planı dahil). Uygulamayı kullanmadan önce çalışılan saatleri “Uygulama dışı saat”e yaz.</p></div>`
         );
       })
       .join('');
