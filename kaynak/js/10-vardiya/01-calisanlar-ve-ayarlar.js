@@ -60,13 +60,11 @@
     $('pazarOn').checked = state.pazarOn;
     $('pazarOn').addEventListener('change', () => {
       state.pazarOn = $('pazarOn').checked;
-      save();
-      renderSheet();
+      ayarDegisti();
     });
     $('pazarDay').addEventListener('change', () => {
       state.pazarDay = Number($('pazarDay').value);
-      save();
-      renderSheet();
+      ayarDegisti();
     });
     [
       'pazarMEnd',
@@ -82,23 +80,20 @@
       $(k).value = state[k];
       $(k).addEventListener('change', () => {
         state[k] = $(k).value;
-        save();
-        renderSheet();
+        ayarDegisti();
       });
     });
     ['open', 'close', 'mEnd', 'eStart', 'friMinEnd'].forEach(k => {
       $(k).value = state[k];
       $(k).addEventListener('change', () => {
         state[k] = $(k).value;
-        save();
-        renderSheet();
+        ayarDegisti();
       });
     });
     $('weekMode').value = state.weekMode === 'fixed' ? 'fixed' : 'auto';
     $('weekMode').addEventListener('change', () => {
       state.weekMode = $('weekMode').value;
-      save();
-      renderSheet();
+      ayarDegisti();
     });
     [
       ['tamMola', 5],
@@ -112,8 +107,7 @@
         if (v > max) v = max;
         state[k] = v;
         $(k).value = v;
-        save();
-        renderSheet();
+        ayarDegisti();
       });
     });
     [
@@ -130,22 +124,19 @@
       $(k).checked = state[k];
       $(k).addEventListener('change', () => {
         state[k] = $(k).checked;
-        save();
-        renderSheet();
+        ayarDegisti();
       });
     });
     $('araciOn').checked = state.araciOn;
     $('araciOn').addEventListener('change', () => {
       state.araciOn = $('araciOn').checked;
-      save();
-      renderSheet();
+      ayarDegisti();
     });
     ['araciMEnd', 'araciEStart'].forEach(k => {
       $(k).value = state[k];
       $(k).addEventListener('change', () => {
         state[k] = $(k).value;
-        save();
-        renderSheet();
+        ayarDegisti();
       });
     });
     $('weekStart').value = state.weekStart || '';
@@ -218,12 +209,15 @@
         !(c && ['O', 'R', 'Y', 'H'].includes(c.k))
       )
         moveIzin(e.id, d);
+      else if (f !== 'izin') {
+        ayarDegisti();
+        return;
+      }
       renderSheet();
     }
     if (f === 'araciOk') {
       e.araciOk = ev.target.checked;
-      save();
-      renderSheet();
+      ayarDegisti();
     }
   });
   $('empList').addEventListener('click', async ev => {
@@ -258,7 +252,6 @@
     const t = ev.target;
     if (t.dataset.sevk !== undefined) state.sevk[t.dataset.sevk] = t.checked;
     if (t.dataset.tem !== undefined) state.temizlik[t.dataset.tem] = t.checked;
-    save();
-    renderSheet();
+    ayarDegisti();
   });
 

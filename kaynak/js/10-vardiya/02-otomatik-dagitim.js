@@ -415,6 +415,14 @@
       }
     }
 
+    // 3d) Tüm gün sayım: çalışan herkes açılıştan kapanışa kalır
+    for (let d = 0; d < 7; d++) {
+      if (countPart(d) !== 'gun') continue;
+      for (const e of emps) {
+        const c = S[e.id][d];
+        if (c && ['M', 'E', 'A'].includes(c.k) && !c.fx) S[e.id][d] = { k: 'T', cnt: true };
+      }
+    }
     // 4) Cuma aracı: akşamcılardan biri bölünmüş çalışır (önce personel)
     if (state.araciOn && !emps.some(e => S[e.id][FRI] && S[e.id][FRI].k === 'A' && !S[e.id][FRI].cnt)) {
       const idx = e => {
@@ -528,7 +536,7 @@
           } else if (c.k === 'A') {
             const part = Math.max(0, (t2m(state.araciMEnd) - open) / 60);
             const def = part + (close - t2m(state.araciEStart)) / 60;
-            items.push({ c, def, g: def, part, min: part + 2, d });
+            items.push({ c, def, g: def, part, min: part + 4, d });
           }
         }
         if (!items.length) continue;
@@ -612,7 +620,7 @@
       }
     };
     const minG = (c, d) =>
-      c.k === 'A' ? part + 2 : c.k === 'M' && d === FRI ? Math.max(6.5, (t2m(state.friMinEnd) - open) / 60) : 6.5;
+      c.k === 'A' ? part + 4 : c.k === 'M' && d === FRI ? Math.max(6.5, (t2m(state.friMinEnd) - open) / 60) : 6.5;
     const sumNet = e => (S[e.id] || []).reduce((a, c) => a + netOf(c), 0);
     const grp = c => (c.k === 'M' ? 'dep' : 'arr');
     const keyT = c => (c.k === 'M' ? c.e : c.k === 'A' ? c.s2 : c.s);
